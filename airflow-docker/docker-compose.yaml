@@ -8,12 +8,12 @@ x-airflow-common:
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
-    # ✅ KONFIGURASI DATABASE POSTGRESQL
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
+    - ../src:/opt/airflow/src  # ✅ TAMBAHKAN BARIS INI
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     - postgres
@@ -26,7 +26,7 @@ services:
       POSTGRES_PASSWORD: airflow
       POSTGRES_DB: airflow
     ports:
-      - "5433:5432"  # ✅ UBAH PORT EXTERNAL KE 5433
+      - "5433:5432"
     volumes:
       - postgres-db-volume:/var/lib/postgresql/data
     healthcheck:
@@ -42,7 +42,7 @@ services:
       - "8080:8080"
     depends_on:
       postgres:
-        condition: service_healthy  # ✅ GUNAKAN HEALTHCHECK
+        condition: service_healthy
       airflow-scheduler:
         condition: service_started
 
@@ -51,7 +51,7 @@ services:
     command: scheduler
     depends_on:
       postgres:
-        condition: service_healthy  # ✅ GUNAKAN HEALTHCHECK
+        condition: service_healthy
 
 volumes:
   postgres-db-volume:
